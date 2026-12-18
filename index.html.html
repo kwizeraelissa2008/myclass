@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PIO — The World of 45 | An Interactive Digital Universe of Appreciation</title>
+  <meta name="description" content="45 Personalities. One Beautiful Story. A personal digital universe of appreciation created by Pio (Elissa) for his 44 classmates." />
+
+  <!-- Tailwind CSS CDN (zero build step) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Cormorant Garamond & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            emeraldDeep: '#064E3B',
+            obsidian: '#080B0A',
+            luxuryGold: '#D4AF37',
+            champagne: '#F5E6B8',
+            freshGreen: '#16A36A',
+            warmIvory: '#F8F5EC'
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --emerald-deep: #064E3B;
+      --obsidian: #080B0A;
+      --gold: #D4AF37;
+      --champagne: #F5E6B8;
+      --fresh-green: #16A36A;
+      --ivory: #F8F5EC;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--obsidian);
+      color: var(--ivory);
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+    }
+
+    /* Ambient deep emerald & gold radial backdrop */
+    .ambient-backdrop {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(6, 78, 59, 0.36) 0%, transparent 45%),
+        radial-gradient(circle at 82% 78%, rgba(212, 175, 55, 0.09) 0%, transparent 44%),
+        radial-gradient(circle at 50% 50%, rgba(8, 11, 10, 0.96) 0%, #080B0A 100%);
+    }
+
+    /* Floating particles & fireworks canvas */
+    #ambientCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* Metallic Gold Shimmer Text */
+    .gold-text {
+      background: linear-gradient(120deg, #F5E6B8 0%, #D4AF37 32%, #FFF6CE 52%, #B5891E 78%, #F5E6B8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* Logo animations */
+    @keyframes orbitSweep {
+      0% { stroke-dashoffset: 0; }
+      100% { stroke-dashoffset: -555; }
+    }
+    .pio-orbit {
+      animation: orbitSweep 6.5s linear infinite;
+    }
+
+    @keyframes floatSoft {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+    .pio-float {
+      animation: floatSoft 5.5s ease-in-out infinite;
+      filter: drop-shadow(0 0 26px rgba(212, 175, 55, 0.25));
+    }
+
+    @keyframes pulseGlyph {
+      0%, 100% { transform: scale(1) rotate(0deg); opacity: 0.92; }
+      50% { transform: scale(1.06) rotate(4deg); opacity: 1; }
+    }
+    .glyph-pulse {
+      animation: pulseGlyph 5s ease-in-out infinite;
+    }
+
+    /* Strictly ONE page visible at a time with smooth fade + vertical slide */
+    .page-view {
+      display: none;
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1), transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .page-view.active {
+      display: block;
+    }
+    .page-view.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Glassmorphism surface */
+    .glass-panel {
+      background: rgba(12, 19, 16, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(212, 175, 55, 0.16);
+    }
+
+    /* Personality Card hover 3D lift + golden sweep */
+    .person-card {
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.32s ease, box-shadow 0.32s ease;
+    }
+    .person-card:hover {
+      transform: translateY(-6px) scale(1.012);
+    }
+    .person-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(115deg, transparent 28%, rgba(245, 230, 184, 0.1) 50%, transparent 72%);
+      transform: translateX(-110%);
+      transition: transform 0.8s ease;
+      pointer-events: none;
+    }
+    .person-card:hover::after {
+      transform: translateX(110%);
+    }
+
+    /* Modal transitions */
+    .modal-overlay {
+      background: rgba(5, 8, 7, 0.86);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: opacity 0.26s ease;
+    }
+    .modal-box {
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+    }
+
+    /* Reduced motion accessibility */
+    @media (prefers-reduced-motion: reduce) {
+      .pio-orbit, .pio-float, .glyph-pulse, .page-view, .person-card, .person-card::after {
+        animation: none !important;
+        transition: none !important;
+      }
+      html { scroll-behavior: auto; }
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #080B0A; }
+    ::-webkit-scrollbar-thumb { background: #064E3B; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #D4AF37; }
+  </style>
+</head>
+<body class="relative min-h-screen selection:bg-[#D4AF37]/30 selection:text-[#F5E6B8]">
+
+  <!-- Ambient Background -->
+  <div class="ambient-backdrop" aria-hidden="true"></div>
+
+  <!-- Golden Floating Particles + Interactive Fireworks Canvas -->
+  <canvas id="ambientCanvas" aria-hidden="true"></canvas>
+
+  <!-- Sticky Top Navigation Bar -->
+  <header class="sticky top-0 z-40 border-b border-[#D4AF37]/15 bg-[#080B0A]/80 backdrop-blur-xl">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-3">
+      <!-- Brand Logo -->
+      <button onclick="goToPage(1)" class="flex items-center gap-3 group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37] rounded-full pr-2" aria-label="Go to Home">
+        <div id="navLogo" class="w-10 h-10 sm:w-11 sm:h-11 transition-transform duration-300 group-hover:scale-105"></div>
+        <div class="text-left">
+          <div class="text-[11px] sm:text-xs font-bold tracking-[0.24em] text-[#F5E6B8] uppercase">The World of 45</div>
+          <div id="progressLabelTop" class="text-[10px] text-[#16A36A] font-medium tracking-wider">Page 1 of 4 · Home</div>
+        </div>
+      </button>
+
+      <!-- Desktop Nav Pills -->
+      <nav class="hidden md:flex items-center gap-1 rounded-full bg-white/[0.03] border border-white/10 p-1" aria-label="Primary navigation">
+        <button onclick="goToPage(1)" data-page-nav="1" class="nav-btn px-4 py-1.5 rounded-full text-xs font-medium tracking-wide transition-all">Home</button>
+        <button onclick="goToPage(2)" data-page-nav="2" class="nav-btn px-4 py-1.5 rounded-full text-xs font-medium tracking-wide transition-all">The 45</button>
+        <button onclick="goToPage(3)" data-page-nav="3" class="nav-btn px-4 py-1.5 rounded-full text-xs font-medium tracking-wide transition-all">Our Story</button>
+        <button onclick="goToPage(4)" data-page-nav="4" class="nav-btn px-4 py-1.5 rounded-full text-xs font-medium tracking-wide transition-all">The Future</button>
+      </nav>
+
+      <!-- Sound Toggle (Disabled by default) -->
+      <button id="soundToggle" onclick="toggleSound()" class="flex items-center gap-2 px-3 py-2 rounded-full text-xs font-medium border border-white/10 bg-white/[0.03] text-[#F8F5EC]/65 hover:text-[#F5E6B8] hover:border-[#D4AF37]/40 transition" aria-label="Toggle gentle sound chimes">
+        <span id="soundIcon">🔇</span>
+        <span id="soundText" class="hidden sm:inline">Sound Off</span>
+      </button>
+    </div>
+
+    <!-- Step Progress Bar -->
+    <div class="w-full h-[2px] bg-white/[0.06]">
+      <div id="progressBar" class="h-full bg-gradient-to-r from-[#064E3B] via-[#D4AF37] to-[#16A36A] transition-all duration-500" style="width: 25%"></div>
+    </div>
+  </header>
+
+  <!-- Main Stage (Strictly ONE page visible at a time) -->
+  <main class="relative z-10 min-h-[calc(100vh-5rem)]">
+
+    <!-- ==================== PAGE 1: HOME (GRAND WELCOME) ==================== -->
+    <section id="page-1" class="page-view active visible">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-20 sm:pt-20 sm:pb-24 text-center flex flex-col items-center justify-center min-h-[calc(100vh-6rem)]">
+
+        <!-- Animated PIO Circular Logo -->
+        <div id="heroLogo" class="w-32 h-32 sm:w-40 sm:h-40 pio-float mb-8"></div>
+
+        <!-- Top Tag -->
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-[#D4AF37]/30 bg-[#064E3B]/35 text-[11px] sm:text-xs font-medium tracking-[0.22em] uppercase text-[#F5E6B8] mb-6">
+          <span class="w-1.5 h-1.5 rounded-full bg-[#D4AF37]"></span>
+          45 Personalities. One Beautiful Story.
+        </div>
+
+        <!-- Hero Heading -->
+        <p class="font-serif italic text-2xl sm:text-3xl lg:text-4xl text-[#F5E6B8]/92 mb-4">
+          “Some people make a place feel like home.”
+        </p>
+
+        <!-- Supporting Text -->
+        <p class="max-w-2xl text-sm sm:text-base text-[#F8F5EC]/72 leading-relaxed mb-9">
+          Sometimes, the smallest acts of kindness reveal the biggest hearts. This is a little world dedicated to the people who made our journey more meaningful.
+        </p>
+
+        <!-- Main Heading -->
+        <h1 class="font-serif text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.06] mb-5">
+          <span class="block text-[#F8F5EC]">WELCOME TO</span>
+          <span class="gold-text">THE WORLD OF 45</span>
+        </h1>
+
+        <!-- Subheading -->
+        <p class="text-sm sm:text-lg text-[#F8F5EC]/75 max-w-xl mb-8">
+          45 unique personalities. Countless memories. One story we share.
+        </p>
+
+        <!-- Animated Counter -->
+        <div class="inline-flex items-center gap-3 px-6 py-2.5 rounded-full glass-panel mb-10">
+          <span class="w-2 h-2 rounded-full bg-[#16A36A] animate-pulse"></span>
+          <span id="personalityCounter" class="font-serif text-2xl font-bold text-[#D4AF37] tabular-nums">1</span>
+          <span class="text-[11px] uppercase tracking-[0.2em] text-[#F5E6B8]">Personalities Celebrated</span>
+        </div>
+
+        <!-- Guided Action Buttons -->
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-4 w-full sm:w-auto">
+          <button onclick="goToPage(2, true)" class="w-full sm:w-auto px-9 py-4 rounded-full bg-gradient-to-r from-[#D4AF37] via-[#F5E6B8] to-[#D4AF37] text-[#080B0A] font-bold text-xs tracking-[0.2em] uppercase shadow-[0_12px_35px_rgba(212,175,55,0.28)] hover:scale-[1.03] transition-transform">
+            ENTER THE 45 →
+          </button>
+          <button onclick="goToPage(3)" class="w-full sm:w-auto px-8 py-4 rounded-full border border-[#D4AF37]/35 bg-white/[0.04] hover:bg-white/[0.09] text-[#F5E6B8] font-semibold text-xs tracking-[0.2em] uppercase transition">
+            OUR STORY
+          </button>
+        </div>
+
+        <!-- Mobile Page Dots -->
+        <div class="mt-12 flex items-center gap-2 text-[11px] text-[#F5E6B8]/50">
+          <span class="px-2 py-0.5 rounded-full bg-[#D4AF37]/20 text-[#D4AF37] font-semibold">1 / 4</span>
+          <span>Step-by-step experience</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 2: THE 45 ==================== -->
+    <section id="page-2" class="page-view">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+          <div>
+            <span class="text-[11px] uppercase tracking-[0.25em] text-[#D4AF37] font-semibold">Page 2 of 4 · The Heart of Our Story</span>
+            <h2 class="font-serif text-3xl sm:text-5xl font-bold text-[#F8F5EC] mt-1">The 45 Personalities</h2>
+          </div>
+          <p class="text-xs sm:text-sm text-[#F8F5EC]/65 max-w-sm">
+            Click any card to open a personal appreciation spotlight from Pio, or use the random discovery button below.
+          </p>
+        </div>
+
+        <!-- Featured Personality of the Day Banner -->
+        <button id="featuredBanner" onclick="openFeatured()" class="w-full text-left rounded-3xl p-5 sm:p-6 mb-7 border border-[#D4AF37]/30 bg-gradient-to-r from-[#064E3B]/55 via-[#0B1411]/90 to-[#080B0A] hover:border-[#D4AF37]/60 transition flex flex-col sm:flex-row sm:items-center justify-between gap-4 group">
+          <div class="flex items-center gap-4">
+            <div id="featuredEmoji" class="w-14 h-14 rounded-2xl flex items-center justify-center text-3xl flex-shrink-0 border border-white/15 bg-black/40"></div>
+            <div>
+              <div class="text-[10px] uppercase tracking-[0.22em] text-[#D4AF37] font-bold mb-1">★ Featured Personality of the Day</div>
+              <div id="featuredTitle" class="font-serif text-xl sm:text-2xl font-bold text-[#F8F5EC] group-hover:text-[#F5E6B8] transition"></div>
+              <div id="featuredDesc" class="text-xs sm:text-sm text-[#F8F5EC]/70 mt-0.5 line-clamp-1"></div>
+            </div>
+          </div>
+          <span class="text-xs font-semibold uppercase tracking-[0.16em] text-[#F5E6B8] whitespace-nowrap">Open Spotlight →</span>
+        </button>
+
+        <!-- Search, Sort & Random Spotlight Controls -->
+        <div class="glass-panel rounded-2xl p-4 sm:p-5 mb-8 space-y-4">
+          <div class="flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between">
+            <div class="relative flex-1 max-w-md">
+              <span class="absolute left-4 top-1/2 -translate-y-1/2 text-[#F5E6B8]/50 text-sm">⌕</span>
+              <input
+                id="searchInput"
+                type="text"
+                placeholder="Search by name, title, or story..."
+                class="w-full pl-10 pr-4 py-3 rounded-xl bg-black/40 border border-white/10 text-sm text-[#F8F5EC] placeholder-[#F8F5EC]/40 focus:outline-none focus:border-[#D4AF37]/60 transition"
+              />
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+              <button id="sortBtn" onclick="toggleSort()" class="px-4 py-3 rounded-xl text-xs font-medium border border-white/10 bg-white/[0.04] text-[#F8F5EC]/80 hover:border-[#D4AF37]/40 transition">
+                Sort: Original
+              </button>
+              <button onclick="appreciateRandomNext()" class="px-5 py-3 rounded-xl text-xs font-bold uppercase tracking-[0.14em] bg-[#064E3B] hover:bg-[#16A36A] border border-[#D4AF37]/45 text-[#F5E6B8] transition shadow-[0_8px_24px_rgba(6,78,59,0.45)]">
+                ✦ Who Should We Appreciate Next?
+              </button>
+            </div>
+          </div>
+
+          <!-- Filter Pills -->
+          <div id="filterPills" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- 45 Cards Grid -->
+        <div id="cardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
+
+        <!-- Empty Search State -->
+        <div id="emptyState" class="hidden rounded-3xl glass-panel p-14 text-center mt-4">
+          <div class="text-3xl mb-3">✦</div>
+          <p class="font-serif text-2xl text-[#F8F5EC] mb-1">No matching personality found</p>
+          <p class="text-sm text-[#F8F5EC]/60 mb-5">Try another search or choose “All”.</p>
+          <button onclick="resetFilters()" class="px-5 py-2.5 rounded-full bg-[#D4AF37] text-[#080B0A] text-xs font-bold uppercase tracking-wider">Show All 45</button>
+        </div>
+
+        <!-- Bottom Guided Navigation -->
+        <div class="mt-14 pt-8 border-t border-[#D4AF37]/20 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <button onclick="goToPage(1)" class="w-full sm:w-auto px-7 py-3.5 rounded-full border border-white/15 bg-white/[0.04] hover:bg-white/[0.09] text-xs font-semibold tracking-[0.16em] uppercase text-[#F5E6B8] transition">
+            ← Back to Home
+          </button>
+          <button onclick="goToPage(3, true)" class="w-full sm:w-auto px-9 py-4 rounded-full bg-gradient-to-r from-[#D4AF37] via-[#F5E6B8] to-[#D4AF37] text-[#080B0A] text-xs font-bold tracking-[0.2em] uppercase shadow-[0_10px_30px_rgba(212,175,55,0.25)] hover:scale-[1.03] transition-transform">
+            READ OUR STORY →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 3: OUR STORY (DIGITAL LETTER) ==================== -->
+    <section id="page-3" class="page-view">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-20">
+        <div class="text-center mb-10 sm:mb-12">
+          <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-[#D4AF37]/30 bg-[#064E3B]/35 text-[11px] uppercase tracking-[0.24em] text-[#F5E6B8] mb-4">
+            Page 3 of 4 · Our Story
+          </span>
+          <h2 class="font-serif text-4xl sm:text-6xl font-bold text-[#F8F5EC]">
+            More Than Words Can Say.
+          </h2>
+        </div>
+
+        <!-- Cinematic Digital Letter Card -->
+        <article class="rounded-[2.25rem] border border-[#D4AF37]/30 bg-gradient-to-b from-[#0C1713]/92 to-[#080B0A]/96 p-7 sm:p-14 shadow-[0_30px_90px_rgba(0,0,0,0.65)]">
+          <div class="space-y-6 font-serif text-lg sm:text-2xl leading-relaxed text-[#F8F5EC]/90">
+            <p class="italic text-[#F5E6B8] text-2xl sm:text-3xl">To my classmates,</p>
+            <p>There are moments in life when people remind you that you are not walking alone.</p>
+            <p>During a difficult moment in my school journey, you stood with me. Every one of you played a part in making things easier, and I want you to know that I genuinely appreciate it.</p>
+            <p>But I do not want this website to be about what anyone gave. I want it to be about who you are.</p>
+            <p>I remember your jokes, your talents, your habits, your ambitions, your smiles, your seriousness, your music, your games, your ideas, and even those little things that make you uniquely yourselves.</p>
+            <p>A class is not made special by having 45 people in the same room. It becomes special when those 45 people create something meaningful together.</p>
+            <p>Thank you for being part of my story.</p>
+            <p>I hope we continue learning, creating, supporting one another, and achieving things we once thought were impossible.</p>
+          </div>
+
+          <div class="mt-10 pt-8 border-t border-[#D4AF37]/20 flex items-center justify-between">
+            <div>
+              <p class="text-sm text-[#F8F5EC]/60">With appreciation,</p>
+              <p class="font-serif text-3xl sm:text-4xl font-bold gold-text mt-1">Pio.</p>
+            </div>
+            <div class="text-3xl text-[#D4AF37]/80" aria-hidden="true">💛</div>
+          </div>
+        </article>
+
+        <!-- Bottom Guided Navigation -->
+        <div class="mt-12 pt-8 border-t border-[#D4AF37]/20 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <button onclick="goToPage(2)" class="w-full sm:w-auto px-7 py-3.5 rounded-full border border-white/15 bg-white/[0.04] hover:bg-white/[0.09] text-xs font-semibold tracking-[0.16em] uppercase text-[#F5E6B8] transition">
+            ← Back to The 45
+          </button>
+          <button onclick="goToPage(4, true)" class="w-full sm:w-auto px-9 py-4 rounded-full bg-gradient-to-r from-[#D4AF37] via-[#F5E6B8] to-[#D4AF37] text-[#080B0A] text-xs font-bold tracking-[0.2em] uppercase shadow-[0_10px_30px_rgba(212,175,55,0.25)] hover:scale-[1.03] transition-transform">
+            EXPLORE THE FUTURE →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 4: THE FUTURE (PIO LANGUAGE & FINALE) ==================== -->
+    <section id="page-4" class="page-view">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-20 space-y-12">
+
+        <!-- Pio Language Upcoming Project Card -->
+        <div class="rounded-[2.5rem] border border-[#D4AF37]/35 bg-gradient-to-br from-[#064E3B]/45 via-[#0B1210] to-[#080B0A] p-7 sm:p-14 text-center relative overflow-hidden">
+          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-[#D4AF37]/35 bg-black/40 text-[11px] uppercase tracking-[0.22em] text-[#D4AF37] mb-5">
+            Page 4 of 4 · Upcoming Project (In Development)
+          </div>
+
+          <p class="text-xs sm:text-sm uppercase tracking-[0.24em] text-[#F5E6B8]/70 mb-2">
+            Something New Is Being Created.
+          </p>
+
+          <h2 class="font-serif text-4xl sm:text-6xl font-bold gold-text mb-4">
+            PIO LANGUAGE
+          </h2>
+
+          <p class="font-serif italic text-lg sm:text-xl text-[#F5E6B8]/88 mb-5">
+            “A language born from curiosity, imagination, and the desire to create something different.”
+          </p>
+
+          <p class="max-w-2xl mx-auto text-sm sm:text-base text-[#F8F5EC]/75 leading-relaxed mb-10">
+            This is only the beginning. I believe that the best things are created when people bring their minds together. One day, I want us to explore new ideas, create things, experiment, and build something that belongs to our generation.
+          </p>
+
+          <!-- Animated Futuristic Language Glyph -->
+          <div class="flex justify-center mb-8">
+            <div id="activeGlyphBox" class="w-24 h-24 rounded-3xl border border-[#D4AF37]/40 bg-black/45 flex items-center justify-center text-5xl text-[#D4AF37] font-mono glyph-pulse shadow-[0_0_40px_rgba(212,175,55,0.18)]">
+              ◈
+            </div>
+          </div>
+
+          <!-- Interactive Concept Preview Chips -->
+          <div class="flex flex-wrap justify-center gap-3 mb-6">
+            <button onclick="selectConcept(0)" data-concept="0" class="concept-chip px-4 py-2 rounded-full text-xs font-semibold border transition">◈ Expression Glyphs</button>
+            <button onclick="selectConcept(1)" data-concept="1" class="concept-chip px-4 py-2 rounded-full text-xs font-semibold border transition">⟡ Logic Syntax</button>
+            <button onclick="selectConcept(2)" data-concept="2" class="concept-chip px-4 py-2 rounded-full text-xs font-semibold border transition">◬ Visual Grammar</button>
+          </div>
+
+          <div class="max-w-xl mx-auto rounded-2xl border border-white/10 bg-black/40 p-5 mb-10">
+            <p id="conceptDesc" class="text-sm text-[#F8F5EC]/85 leading-relaxed"></p>
+          </div>
+
+          <!-- Main CTA -->
+          <button id="createTogetherBtn" onclick="celebrateCollaboration()" class="px-9 py-4 rounded-full bg-gradient-to-r from-[#D4AF37] via-[#F5E6B8] to-[#D4AF37] text-[#080B0A] text-xs font-bold tracking-[0.2em] uppercase shadow-[0_12px_35px_rgba(212,175,55,0.3)] hover:scale-[1.03] transition-transform">
+            LET'S CREATE SOMETHING TOGETHER.
+          </button>
+
+          <p id="collabToast" class="hidden mt-4 text-sm font-medium text-[#16A36A]">
+            ✦ Thank you! Your ideas are always welcome—let’s build the future together.
+          </p>
+        </div>
+
+        <!-- Grand Finale Interactive Fireworks Stage -->
+        <div onclick="launchFireworkAtEvent(event)" class="rounded-[2.5rem] border border-[#D4AF37]/25 bg-gradient-to-b from-[#0C1713]/80 to-[#060908] p-10 sm:p-16 text-center cursor-pointer select-none">
+          <div id="finaleLogo" class="w-24 h-24 sm:w-28 sm:h-28 mx-auto pio-float mb-7"></div>
+
+          <h3 class="font-serif text-2xl sm:text-4xl lg:text-5xl font-bold text-[#F8F5EC] leading-tight mb-4">
+            45 PEOPLE. ONE JOURNEY. <span class="gold-text">COUNTLESS POSSIBILITIES.</span>
+          </h3>
+
+          <p class="font-serif italic text-xl text-[#F5E6B8]/85 mb-6">
+            Thank you for being part of my world. — PIO
+          </p>
+
+          <p class="text-xs text-[#D4AF37]/80 uppercase tracking-[0.2em] mb-8 animate-pulse">
+            ✦ Click or tap anywhere here to launch golden fireworks ✦
+          </p>
+
+          <div class="flex flex-wrap items-center justify-center gap-4" onclick="event.stopPropagation()">
+            <button onclick="goToPage(3)" class="px-7 py-3.5 rounded-full border border-white/15 bg-white/[0.04] hover:bg-white/[0.09] text-xs font-semibold tracking-[0.16em] uppercase text-[#F5E6B8] transition">
+              ← Back to Our Story
+            </button>
+            <button onclick="launchFireworksBurst(6)" class="px-7 py-3.5 rounded-full border border-[#D4AF37]/40 bg-[#064E3B]/55 hover:bg-[#064E3B] text-xs font-semibold tracking-[0.18em] uppercase text-[#F5E6B8] transition">
+              ✦ Golden Fireworks
+            </button>
+            <button onclick="goToPage(1, true)" class="px-8 py-3.5 rounded-full bg-[#D4AF37] text-[#080B0A] text-xs font-bold tracking-[0.18em] uppercase hover:brightness-110 transition">
+              REPLAY OUR STORY ↺
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== SPOTLIGHT APPRECIATION MODAL ==================== -->
+  <div id="spotlightModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6 modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modalName" onclick="closeModalOnBackdrop(event)">
+    <div id="modalBox" class="modal-box relative w-full max-w-2xl rounded-[2rem] border border-[#D4AF37]/40 bg-gradient-to-br from-[#0E1814] to-[#080B0A] p-7 sm:p-10 shadow-[0_30px_90px_rgba(0,0,0,0.85)] opacity-0 scale-95">
+      <button onclick="closeModal()" aria-label="Close modal" class="absolute top-5 right-5 w-10 h-10 rounded-full border border-white/15 bg-white/[0.05] hover:bg-white/[0.12] flex items-center justify-center text-[#F8F5EC] transition">
+        ✕
+      </button>
+
+      <div class="flex items-center gap-4 mb-6">
+        <div id="modalEmoji" class="w-16 h-16 sm:w-18 sm:h-18 rounded-2xl flex items-center justify-center text-3xl sm:text-4xl border border-[#D4AF37]/30 flex-shrink-0"></div>
+        <div class="min-w-0">
+          <div id="modalNumber" class="text-[11px] font-mono tracking-[0.2em] text-[#F5E6B8]/55 uppercase"></div>
+          <h3 id="modalName" class="font-serif text-3xl sm:text-4xl font-bold text-[#F8F5EC] truncate"></h3>
+          <p id="modalTitle" class="text-xs sm:text-sm font-semibold tracking-[0.14em] uppercase mt-1"></p>
+        </div>
+      </div>
+
+      <p id="modalShortDesc" class="text-sm sm:text-base italic text-[#F5E6B8]/80 mb-6"></p>
+
+      <div class="rounded-2xl border border-[#D4AF37]/25 bg-black/40 p-6 mb-7">
+        <div class="text-[10px] uppercase tracking-[0.24em] text-[#D4AF37] font-bold mb-2">A Personal Note From Pio</div>
+        <p id="modalAppreciation" class="font-serif text-lg sm:text-xl text-[#F8F5EC]/92 leading-relaxed"></p>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <button onclick="stepModal(-1)" class="px-4 py-2.5 rounded-full border border-white/15 bg-white/[0.04] hover:bg-white/[0.1] text-xs font-semibold text-[#F5E6B8] transition">← Prev</button>
+          <button onclick="stepModal(1)" class="px-4 py-2.5 rounded-full border border-white/15 bg-white/[0.04] hover:bg-white/[0.1] text-xs font-semibold text-[#F5E6B8] transition">Next →</button>
+        </div>
+        <button onclick="closeModal()" class="px-6 py-2.5 rounded-full bg-[#D4AF37] text-[#080B0A] text-xs font-bold uppercase tracking-[0.16em] hover:brightness-110 transition">
+          Return to The 45
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT ==================== -->
+  <script>
+    // ---------- Custom Animated SVG Logo ----------
+    function createPioLogoSVG(animated = true) {
+      const uid = Math.random().toString(36).slice(2, 8);
+      return `
+        <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" class="w-full h-full overflow-visible" role="img" aria-label="PIO Gold Emblem">
+          <defs>
+            <linearGradient id="gold-${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#FFF6CC"/>
+              <stop offset="35%" stop-color="#D4AF37"/>
+              <stop offset="70%" stop-color="#A87E1E"/>
+              <stop offset="100%" stop-color="#F5E6B8"/>
+            </linearGradient>
+            <linearGradient id="emerald-${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#16A36A"/>
+              <stop offset="55%" stop-color="#064E3B"/>
+              <stop offset="100%" stop-color="#03261D"/>
+            </linearGradient>
+            <radialGradient id="core-${uid}" cx="35%" cy="30%" r="75%">
+              <stop offset="0%" stop-color="#182620"/>
+              <stop offset="65%" stop-color="#080B0A"/>
+              <stop offset="100%" stop-color="#030504"/>
+            </radialGradient>
+          </defs>
+          <circle cx="100" cy="100" r="95" fill="none" stroke="url(#gold-${uid})" stroke-width="1.4" opacity="0.38"/>
+          <circle cx="100" cy="100" r="88" fill="url(#core-${uid})"/>
+          <path d="M 100 12 A 88 88 0 0 1 188 100 L 160 100 A 60 60 0 0 0 100 40 Z" fill="url(#emerald-${uid})" opacity="0.92"/>
+          <path d="M 100 188 A 88 88 0 0 1 12 100 L 40 100 A 60 60 0 0 0 100 160 Z" fill="url(#emerald-${uid})" opacity="0.92"/>
+          <circle cx="100" cy="100" r="64" fill="url(#core-${uid})" stroke="url(#gold-${uid})" stroke-width="2.5"/>
+          ${animated ? `<circle cx="100" cy="100" r="88" fill="none" stroke="#F5E6B8" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="65 490" class="pio-orbit"/>` : ''}
+          <circle cx="100" cy="24" r="2.6" fill="#F5E6B8"/>
+          <circle cx="100" cy="176" r="2.6" fill="#F5E6B8"/>
+          <circle cx="24" cy="100" r="2.4" fill="#16A36A"/>
+          <circle cx="176" cy="100" r="2.4" fill="#16A36A"/>
+          <text x="100" y="114" text-anchor="middle" font-family="'Cormorant Garamond', Georgia, serif" font-weight="700" font-size="56" letter-spacing="4" fill="url(#gold-${uid})">PIO</text>
+        </svg>
+      `;
+    }
+
+    document.getElementById('navLogo').innerHTML = createPioLogoSVG(false);
+    document.getElementById('heroLogo').innerHTML = createPioLogoSVG(true);
+    document.getElementById('finaleLogo').innerHTML = createPioLogoSVG(true);
+
+    // ---------- All 45 Personalities Data ----------
+    const PERSONALITIES = [
+      { id: 1, name: "Berni", title: "The Story Keeper", shortDesc: "Loves stories and brings imagination into our world.", appreciation: "Berni, every story you share makes ordinary days richer and brings us closer together. Thank you for always reminding us that life is full of chapters worth telling.", categories: ["Creativity", "Friendship", "Humor"], emoji: "📖", accent: "#F59E0B" },
+      { id: 2, name: "Luoange", title: "The Heart of Love", shortDesc: "Likes feeling love and radiates warmth to everyone.", appreciation: "Luoange, the warmth you carry makes our class feel gentler and more human. Thank you for valuing kindness, care, and genuine connection.", categories: ["Friendship"], emoji: "💛", accent: "#EAB308" },
+      { id: 3, name: "Kenny Tiger", title: "The Tiger Spirit", shortDesc: "A tiger-inspired identity—bold, memorable, and full of character.", appreciation: "Kenny Tiger, you never blend into the background. Your bold spirit and memorable energy give our class its unmistakable spark.", categories: ["Humor", "Friendship"], emoji: "🐯", accent: "#F97316" },
+      { id: 4, name: "Caleb", title: "The Good-Looking Gentleman", shortDesc: "Well-looking guy who carries himself with style and respect.", appreciation: "Caleb, you always show up looking sharp and carrying yourself with respect. Thank you for proving that style and kindness go hand in hand.", categories: ["Friendship", "Humor"], emoji: "✨", accent: "#38BDF8" },
+      { id: 5, name: "Felix", title: "The Entertainment Director", shortDesc: "Manages entertainment of the school with energy and creativity.", appreciation: "Felix, school life comes alive because of people like you who care about creating joy for everyone. Thank you for the energy and creativity you contribute.", categories: ["Creativity", "Leadership", "Music"], emoji: "🎤", accent: "#A855F7" },
+      { id: 6, name: "Fab", title: "The Igisoro Strategist", shortDesc: "Plays Igisoro with strategic thinking and love of the game.", appreciation: "Fab, watching you think several moves ahead in Igisoro is a lesson in patience and strategy. Thank you for bringing calm brilliance and classic fun to our class.", categories: ["Mathematics", "Creativity", "Humor"], emoji: "♟️", accent: "#16A36A" },
+      { id: 7, name: "Omer", title: "The Computer Science Marathoner", shortDesc: "Struggles through Computer Science notes with steady persistence.", appreciation: "Omer, Computer Science notes can feel like a marathon, and seeing you keep pushing through them is genuinely inspiring. Thank you for your persistence and humor.", categories: ["Technology", "Humor"], emoji: "💻", accent: "#22D3EE" },
+      { id: 8, name: "Bertrand", title: "The Smile Generator", shortDesc: "Known for smiling and laughing—an effortless source of good energy.", appreciation: "Bertrand, your smile and laugh have a way of resetting the mood of an entire room. Thank you for bringing warmth and happiness to our class.", categories: ["Humor", "Friendship"], emoji: "😊", accent: "#FACC15" },
+      { id: 9, name: "Elysee", title: "The Chatpaper Explorer", shortDesc: "Reads more chatpapers, driven by curiosity and information.", appreciation: "Elysee, your curiosity and habit of exploring information keep conversations sharp and interesting. Thank you for bringing a thoughtful mind to our class.", categories: ["Creativity", "Technology"], emoji: "📰", accent: "#2DD4BF" },
+      { id: 10, name: "Zaza", title: "The Truth Teller", shortDesc: "The truth-out man—valued for honesty and authenticity.", appreciation: "Zaza, honesty is one of the rarest qualities a person can have, and you carry it naturally. Thank you for keeping things real and being a voice of authenticity.", categories: ["Leadership", "Friendship"], emoji: "⚖️", accent: "#D4AF37" },
+      { id: 11, name: "Romeo", title: "The Technology Explorer", shortDesc: "Explores tech with curiosity and an eye for innovation.", appreciation: "Romeo, your passion for exploring technology makes the future feel closer and more exciting. Thank you for sharing that curious, innovative spirit.", categories: ["Technology", "Creativity"], emoji: "🛰️", accent: "#60A5FA" },
+      { id: 12, name: "Angel", title: "The Evening Prep Adventurer", shortDesc: "Wears out shoes during evening prep—determination in motion.", appreciation: "Angel, wearing out shoes during evening prep is the funniest proof of unstoppable energy and dedication! Thank you for bringing movement and smiles to our class.", categories: ["Humor", "Friendship"], emoji: "👟", accent: "#FB7185" },
+      { id: 13, name: "Laila", title: "The Class Monitor", shortDesc: "A wonderful class monitress celebrated for leadership and dedication.", appreciation: "Laila, leading a class takes patience, grace, and real heart—and you do it remarkably well. Thank you for helping keep our class united and supported.", categories: ["Leadership", "Friendship"], emoji: "👑", accent: "#D4AF37" },
+      { id: 14, name: "Stone", title: "The Volleyball Spirit", shortDesc: "The volleyball man—athletic energy and strong team spirit.", appreciation: "Stone, just like on the volleyball court, you bring steady energy and strong teamwork to our class. Thank you for being someone we can count on for great spirit.", categories: ["Sports", "Friendship"], emoji: "🏐", accent: "#38BDF8" },
+      { id: 15, name: "Hilda", title: "The Diary Guardian", shortDesc: "Manages the class diary with care and organization.", appreciation: "Hilda, keeping our class diary takes consistency and attention to detail—things that matter so much. Thank you for keeping our class organized every day.", categories: ["Leadership", "Friendship"], emoji: "📓", accent: "#C084FC" },
+      { id: 16, name: "Ella", title: "The Basketball Trickster", shortDesc: "Known for advanced tricks in basketball with skill and confidence.", appreciation: "Ella, the creativity and confidence you show with basketball tricks are genuinely impressive. Thank you for inspiring us with your skill and energy.", categories: ["Sports", "Creativity"], emoji: "🏀", accent: "#FB923C" },
+      { id: 17, name: "Shallon", title: "The Choir Leader", shortDesc: "Boaz Family choir leader uniting voices through harmony.", appreciation: "Shallon, leading the Boaz Family choir takes both musical gift and a heart that brings people together. Thank you for filling our days with harmony.", categories: ["Music", "Leadership"], emoji: "🎶", accent: "#E879F9" },
+      { id: 18, name: "Elyon", title: "The Piano Soul", shortDesc: "Plays piano, bringing calm and beauty through music.", appreciation: "Elyon, playing the piano is a gift that speaks without needing words. Thank you for sharing that peaceful, expressive talent with everyone around you.", categories: ["Music", "Creativity"], emoji: "🎹", accent: "#93C5FD" },
+      { id: 19, name: "Parfait", title: "The Upper-Body Architect", shortDesc: "Dedicated to building upper-body strength with discipline.", appreciation: "Parfait, that dedication to building upper-body strength shows real focus and consistency! Thank you for the friendly motivation and determined energy.", categories: ["Sports", "Humor"], emoji: "💪", accent: "#4ADE80" },
+      { id: 20, name: "Crep", title: "The Serious One", shortDesc: "Known to stay serious—admired for composure and focus.", appreciation: "Crep, in a loud world, composure and focus stand out. Thank you for being steadily yourself—calm, focused, and quietly unforgettable.", categories: ["Leadership", "Humor"], emoji: "🧐", accent: "#94A3B8" },
+      { id: 21, name: "Kesha", title: "The Pocket-Sized Legend", shortDesc: "Playfully known as the shortie—packed with big charm.", appreciation: "Kesha, you prove every day that presence has nothing to do with height—it is all about heart and character. Thank you for bringing so much warmth and joy!", categories: ["Humor", "Friendship"], emoji: "🌟", accent: "#F472B6" },
+      { id: 22, name: "Smith", title: "The Sleep Champion", shortDesc: "Sleeps more—celebrated with gentle, friendly humor.", appreciation: "Smith, nobody appreciates the art of rest quite like you—and we all respect the commitment! Thank you for the laughs and easygoing friendship.", categories: ["Humor", "Friendship"], emoji: "😴", accent: "#818CF8" },
+      { id: 23, name: "Dan", title: "The Sitting Sleep Specialist", shortDesc: "Sleeps in class while sitting—a rare, humorous talent.", appreciation: "Dan, mastering the art of sleeping while sitting upright in class is genuinely iconic! Thank you for the memories that still make us smile.", categories: ["Humor", "Friendship"], emoji: "🪑", accent: "#60A5FA" },
+      { id: 24, name: "Shi", title: "The Original Shi", shortDesc: "A distinctive Shi-like man—unique and one of a kind.", appreciation: "Shi, some personalities cannot be copied or put into a box, and yours is one of them. Thank you for being uniquely, unmistakably Shi in our story.", categories: ["Creativity", "Humor"], emoji: "⚡", accent: "#F5E6B8" },
+      { id: 25, name: "Sam", title: "The Artistic Musician", shortDesc: "Draws and plays piano—visual artistry meets music.", appreciation: "Sam, having both the eye of an artist and the ear of a pianist is truly special. Thank you for bringing beauty, creativity, and inspiration into our class.", categories: ["Creativity", "Music"], emoji: "🎨", accent: "#2DD4BF" },
+      { id: 26, name: "Faith", title: "The Music and Piano Spirit", shortDesc: "Loves piano and music—celebrating the language of melody.", appreciation: "Faith, your love for piano and music adds warmth and harmony to our class environment. Thank you for carrying such a gentle, creative spirit.", categories: ["Music", "Friendship"], emoji: "🎵", accent: "#C084FC" },
+      { id: 27, name: "Rick Kenny", title: "The Food Logistics Hero", shortDesc: "Helps to book and buy food for us—practical kindness.", appreciation: "Rick Kenny, organizing food for the group is one of those everyday acts of thoughtfulness that makes life easier for everyone. Thank you for your reliability!", categories: ["Leadership", "Friendship"], emoji: "🍽️", accent: "#34D399" },
+      { id: 28, name: "Hanriette", title: "The Basketball Girl", shortDesc: "Basketball girl with athletic energy and bright presence.", appreciation: "Hanriette, your love for basketball and bright athletic energy bring life to our class. Thank you for your great presence and supportive spirit!", categories: ["Sports", "Friendship"], emoji: "🏀", accent: "#FB923C" },
+      { id: 29, name: "Joana Queen", title: "The Queen", shortDesc: "Royal-inspired identity defined by grace and presence.", appreciation: "Joana Queen, you carry a distinctive presence that lights up the room with quiet grace. Thank you for being a valued part of our class family.", categories: ["Leadership", "Friendship"], emoji: "♛", accent: "#D4AF37" },
+      { id: 30, name: "Meme", title: "The Mystery Personality", shortDesc: "Elegant, playful identity with room for her individuality.", appreciation: "Meme, thank you for being effortlessly yourself and adding your own unique touch to our class story. We are grateful for your presence.", categories: ["Creativity", "Friendship"], emoji: "✦", accent: "#F472B6" },
+      { id: 31, name: "Nancy", title: "Kwezi, The Moon", shortDesc: "Kwezi means moon—shining with silver, champagne, and golden light.", appreciation: "Nancy (Kwezi), just like the moon in the night sky, your calm and bright presence brings peace to those around you. Thank you for shining in our class.", categories: ["Friendship", "Creativity"], emoji: "🌙", accent: "#F5E6B8" },
+      { id: 32, name: "Davis Kasongo", title: "The Basketball Athlete", shortDesc: "Plays basketball with dedication and sporting spirit.", appreciation: "Davis Kasongo, your sporting spirit and love for basketball add energy and motivation to our class. Thank you for being a great teammate and classmate!", categories: ["Sports", "Friendship"], emoji: "🏀", accent: "#F59E0B" },
+      { id: 33, name: "Davis Muto", title: "The Pre-Presentation Laugh", shortDesc: "Laughs before presenting—pure, memorable class joy.", appreciation: "Davis Muto, that laugh right before presenting is one of the most memorable traditions in our class! Thank you for turning nervous moments into shared joy.", categories: ["Humor", "Friendship"], emoji: "😄", accent: "#FACC15" },
+      { id: 34, name: "Doline", title: "The Mathematics Star", shortDesc: "Best performer among the girls in maths in class.", appreciation: "Doline, your brilliance and dedication in mathematics inspire everyone around you. Thank you for showing intellectual strength while remaining so kind.", categories: ["Mathematics", "Leadership"], emoji: "📐", accent: "#16A36A" },
+      { id: 35, name: "Bertin Munyunyi", title: "The Mathematics Man", shortDesc: "Mathematics man celebrated for logical thinking.", appreciation: "Bertin Munyunyi, seeing your love for logic and solving tough math problems is genuinely inspiring. Thank you for sharpening our class's thinking.", categories: ["Mathematics", "Technology"], emoji: "🧮", accent: "#38BDF8" },
+      { id: 36, name: "PDG Ferdinard", title: "The Mathematics Enthusiast", shortDesc: "Mathematics lover with precision and sharp logic.", appreciation: "PDG Ferdinard, your enthusiasm for mathematics and precision adds a brilliant spark to our class. Thank you for your sharp mind and great energy.", categories: ["Mathematics", "Leadership"], emoji: "∑", accent: "#2DD4BF" },
+      { id: 37, name: "Mark Chief", title: "The Class Chief", shortDesc: "Chief of class—valued for leadership and steady presence.", appreciation: "Mark Chief, leading by presence takes strength and respect, and you carry that role with dignity. Thank you for being a pillar of leadership.", categories: ["Leadership", "Friendship"], emoji: "🛡️", accent: "#D4AF37" },
+      { id: 38, name: "Pascal", title: "The Blessed One", shortDesc: "The blessed—a warm, positive, and inspiring identity.", appreciation: "Pascal, you bring a calm, positive energy that feels like a blessing to be around. Thank you for your encouraging presence and genuine kindness.", categories: ["Friendship", "Leadership"], emoji: "🕊️", accent: "#7DD3FC" },
+      { id: 39, name: "Divine", title: "The Friendship Connector", shortDesc: "Often with Doline and Nancy—loyalty and shared memories.", appreciation: "Divine, strong friendships are the heartbeat of school life, and the bond you share with Doline, Nancy, and the whole class is wonderful to see.", categories: ["Friendship"], emoji: "💫", accent: "#E879F9" },
+      { id: 40, name: "Prince Bright", title: "The Deep Thinker", shortDesc: "Goes deep to learn concepts through curiosity and reasoning.", appreciation: "Prince Bright, never settling for surface answers is the mark of a true thinker. Thank you for your curiosity, depth, and thoughtful presence.", categories: ["Mathematics", "Technology", "Creativity"], emoji: "🔬", accent: "#22D3EE" },
+      { id: 41, name: "Remmy", title: "The Rich Personality", shortDesc: "Known as the rich one—classy humor and timeless style.", appreciation: "Remmy, rich in spirit, confidence, and unforgettable style! Thank you for bringing classy humor and great energy to our class story.", categories: ["Humor", "Leadership"], emoji: "💎", accent: "#D4AF37" },
+      { id: 42, name: "Gisa Herve", title: "The Novel Explorer", shortDesc: "Novel reading man guided by imagination and curiosity.", appreciation: "Gisa Herve, every novel opens a new world, and your love for reading reflects a rich, thoughtful imagination. Thank you for bringing calm curiosity.", categories: ["Creativity", "Friendship"], emoji: "📚", accent: "#34D399" },
+      { id: 43, name: "Vkay Kevin", title: "The Song Artist", shortDesc: "Artist of songs—musical creativity and originality.", appreciation: "Vkay Kevin, creating original music takes courage and soul. Keep expressing yourself through song—thank you for bringing artistry into our class.", categories: ["Music", "Creativity"], emoji: "🎧", accent: "#A78BFA" },
+      { id: 44, name: "Benitha", title: "The Dance Moment", shortDesc: "Dances sometimes—spontaneous joy, movement, and fun.", appreciation: "Benitha, those spontaneous dance moments turn ordinary minutes into bright memories! Thank you for your joyful spirit and fun energy.", categories: ["Music", "Humor", "Creativity"], emoji: "💃", accent: "#FB7185" },
+      { id: 45, name: "Pio (Elissa)", title: "The Imagination Engineer", shortDesc: "A mind that turns ideas into experiments, sketches, games, projects, and possibilities. Always creating something that did not exist before.", appreciation: "Thank you to all 44 of you for standing beside me and making our class feel like home. I create games drawn with levels, perform magic tricks for fun, and constantly try to invent new projects, concepts, and languages. And now, something new is coming... PIO LANGUAGE.", categories: ["Technology", "Creativity", "Leadership", "Mathematics"], emoji: "🪄", accent: "#D4AF37", isCreator: true, specialNote: "And now, something new is coming... PIO LANGUAGE." }
+    ];
+
+    const FILTER_CATEGORIES = ["All", "Music", "Sports", "Mathematics", "Technology", "Leadership", "Creativity", "Humor", "Friendship"];
+    const CONCEPTS = [
+      { glyph: "◈", desc: "Visual symbols designed to carry meaning with minimal strokes—bridging intuition, geometry, and human expression." },
+      { glyph: "⟡", desc: "Structured thinking inspired by mathematics and playful game levels, turning complex ideas into clear, composable patterns." },
+      { glyph: "◬", desc: "An upcoming experimental framework exploring how visual layout and language can work together for our generation." }
+    ];
+
+    // ---------- App State ----------
+    let currentPage = 1;
+    let activeCategory = "All";
+    let sortMode = "original";
+    let activeModalId = null;
+    let soundEnabled = false;
+    let audioCtx = null;
+
+    const featuredPerson = PERSONALITIES[new Date().getDate() % PERSONALITIES.length];
+
+    // ---------- Optional Soft Web Audio Chimes ----------
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('soundIcon').textContent = soundEnabled ? '🔊' : '🔇';
+      document.getElementById('soundText').textContent = soundEnabled ? 'Sound On' : 'Sound Off';
+      if (soundEnabled) playChime(523.25, 0.22);
+    }
+
+    function playChime(freq = 587.33, duration = 0.22) {
+      if (!soundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!audioCtx) audioCtx = new AudioCtx();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.035, audioCtx.currentTime + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration + 0.02);
+      } catch {}
+    }
+
+    // ---------- Strictly One-Page-At-A-Time Navigation ----------
+    const pageNames = { 1: "Home", 2: "The 45", 3: "Our Story", 4: "The Future" };
+
+    function goToPage(num, withBurst = false) {
+      if (num === currentPage && !withBurst) return;
+      const oldEl = document.getElementById(`page-${currentPage}`);
+      const newEl = document.getElementById(`page-${num}`);
+
+      if (oldEl) {
+        oldEl.classList.remove('visible');
+        setTimeout(() => oldEl.classList.remove('active'), 240);
+      }
+
+      currentPage = num;
+
+      setTimeout(() => {
+        if (newEl) {
+          newEl.classList.add('active');
+          requestAnimationFrame(() => newEl.classList.add('visible'));
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }, oldEl ? 240 : 0);
+
+      // Update top bar & progress
+      document.getElementById('progressBar').style.width = `${(num / 4) * 100}%`;
+      document.getElementById('progressLabelTop').textContent = `Page ${num} of 4 · ${pageNames[num]}`;
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isCurrent = Number(btn.dataset.pageNav) === num;
+        btn.className = `nav-btn px-4 py-1.5 rounded-full text-xs font-medium tracking-wide transition-all ${
+          isCurrent ? 'bg-[#D4AF37] text-[#080B0A] shadow-[0_0_20px_rgba(212,175,55,0.3)] font-semibold' : 'text-[#F8F5EC]/75 hover:text-[#F5E6B8]'
+        }`;
+      });
+
+      playChime(523.25 + num * 40, 0.2);
+      if (withBurst || num === 4) launchFireworksBurst(num === 4 ? 5 : 3);
+    }
+
+    // ---------- Animated Counter on Home ----------
+    function runCounter() {
+      const el = document.getElementById('personalityCounter');
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        el.textContent = '45';
+        return;
+      }
+      let c = 1;
+      const timer = setInterval(() => {
+        c += 1;
+        el.textContent = c;
+        if (c >= 45) clearInterval(timer);
+      }, 28);
+    }
+
+    // ---------- Render Page 2: Filters & Cards ----------
+    function renderFilters() {
+      const wrap = document.getElementById('filterPills');
+      wrap.innerHTML = FILTER_CATEGORIES.map(cat => {
+        const active = cat === activeCategory;
+        return `
+          <button onclick="setCategory('${cat}')" class="px-4 py-2 rounded-full text-xs font-medium transition border ${
+            active
+              ? 'bg-[#D4AF37] text-[#080B0A] border-[#D4AF37] font-semibold'
+              : 'bg-white/[0.03] text-[#F8F5EC]/75 border-white/10 hover:border-[#D4AF37]/40 hover:text-[#F5E6B8]'
+          }">${cat}</button>
+        `;
+      }).join('');
+    }
+
+    function setCategory(cat) {
+      activeCategory = cat;
+      renderFilters();
+      renderCards();
+    }
+
+    function toggleSort() {
+      sortMode = sortMode === 'original' ? 'alpha' : 'original';
+      document.getElementById('sortBtn').textContent = `Sort: ${sortMode === 'original' ? 'Original' : 'A – Z'}`;
+      renderCards();
+    }
+
+    function resetFilters() {
+      activeCategory = 'All';
+      document.getElementById('searchInput').value = '';
+      renderFilters();
+      renderCards();
+    }
+
+    function getFilteredPeople() {
+      const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+      const list = PERSONALITIES.filter(p => {
+        const matchCat = activeCategory === 'All' || p.categories.includes(activeCategory);
+        const matchQ = !q || p.name.toLowerCase().includes(q) || p.title.toLowerCase().includes(q) || p.shortDesc.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+      return sortMode === 'alpha' ? [...list].sort((a, b) => a.name.localeCompare(b.name)) : list;
+    }
+
+    function renderCards() {
+      const grid = document.getElementById('cardsGrid');
+      const empty = document.getElementById('emptyState');
+      const list = getFilteredPeople();
+
+      if (list.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      grid.innerHTML = list.map(p => `
+        <button
+          onclick="openModal(${p.id})"
+          class="person-card text-left w-full rounded-3xl p-6 border bg-gradient-to-br from-[#0F1B16]/90 to-[#080B0A] ${
+            p.isCreator ? 'border-[#D4AF37]/75 sm:col-span-2 lg:col-span-2 shadow-[0_0_40px_rgba(212,175,55,0.16)]' : 'border-white/10 hover:border-[#D4AF37]/45'
+          } focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]"
+        >
+          <div class="flex items-start justify-between gap-3 mb-5">
+            <div class="w-13 h-13 p-3 rounded-2xl flex items-center justify-center text-2xl sm:text-3xl border border-white/10" style="background: radial-gradient(circle at 30% 30%, ${p.accent}38, rgba(8,11,10,0.92));">
+              ${p.emoji}
+            </div>
+            <span class="text-[11px] font-mono tracking-widest text-[#F5E6B8]/45">${String(p.id).padStart(2, '0')} / 45</span>
+          </div>
+          <h3 class="font-serif text-2xl font-bold text-[#F8F5EC] leading-tight">${p.name}</h3>
+          <p class="text-[11px] font-semibold tracking-[0.14em] uppercase mt-1 mb-3" style="color: ${p.accent}">${p.title}</p>
+          <p class="text-sm text-[#F8F5EC]/72 leading-relaxed mb-5">${p.shortDesc}</p>
+          ${p.specialNote ? `<div class="mb-5 px-4 py-3 rounded-2xl border border-[#D4AF37]/35 bg-[#D4AF37]/10 text-xs sm:text-sm font-medium text-[#F5E6B8]">${p.specialNote}</div>` : ''}
+          <div class="flex items-center justify-between pt-4 border-t border-white/10">
+            <div class="flex flex-wrap gap-1.5">
+              ${p.categories.slice(0, 2).map(c => `<span class="text-[10px] px-2.5 py-0.5 rounded-full bg-white/[0.05] text-[#F8F5EC]/60 border border-white/5">${c}</span>`).join('')}
+            </div>
+            <span class="text-[11px] font-semibold text-[#D4AF37]">Read Note →</span>
+          </div>
+        </button>
+      `).join('');
+    }
+
+    function initFeatured() {
+      document.getElementById('featuredEmoji').textContent = featuredPerson.emoji;
+      document.getElementById('featuredTitle').innerHTML = `${featuredPerson.name} <span class="text-sm font-sans font-normal text-[#F5E6B8]/70">— ${featuredPerson.title}</span>`;
+      document.getElementById('featuredDesc').textContent = featuredPerson.shortDesc;
+    }
+
+    function openFeatured() {
+      openModal(featuredPerson.id);
+    }
+
+    function appreciateRandomNext() {
+      const pick = PERSONALITIES[Math.floor(Math.random() * PERSONALITIES.length)];
+      launchFireworksBurst(3);
+      playChime(659.25, 0.28);
+      openModal(pick.id);
+    }
+
+    // ---------- Spotlight Modal ----------
+    const modal = document.getElementById('spotlightModal');
+    const modalBox = document.getElementById('modalBox');
+
+    function openModal(id) {
+      const p = PERSONALITIES.find(x => x.id === id);
+      if (!p) return;
+      activeModalId = id;
+      document.getElementById('modalEmoji').textContent = p.emoji;
+      document.getElementById('modalEmoji').style.background = `radial-gradient(circle at 30% 30%, ${p.accent}48, #080B0A)`;
+      document.getElementById('modalNumber').textContent = `No. ${String(p.id).padStart(2, '0')} of 45`;
+      document.getElementById('modalName').textContent = p.name;
+      document.getElementById('modalTitle').textContent = p.title;
+      document.getElementById('modalTitle').style.color = p.accent;
+      document.getElementById('modalShortDesc').textContent = p.shortDesc;
+      document.getElementById('modalAppreciation').textContent = p.appreciation;
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      requestAnimationFrame(() => {
+        modalBox.classList.remove('opacity-0', 'scale-95');
+        modalBox.classList.add('opacity-100', 'scale-100');
+      });
+      playChime(587.33, 0.18);
+    }
+
+    function closeModal() {
+      modalBox.classList.add('opacity-0', 'scale-95');
+      modalBox.classList.remove('opacity-100', 'scale-100');
+      setTimeout(() => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }, 220);
+    }
+
+    function closeModalOnBackdrop(e) {
+      if (e.target === modal) closeModal();
+    }
+
+    function stepModal(dir) {
+      if (activeModalId == null) return;
+      let next = activeModalId + dir;
+      if (next > 45) next = 1;
+      if (next < 1) next = 45;
+      openModal(next);
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeModal();
+      if (e.key === 'ArrowRight' && !modal.classList.contains('hidden')) stepModal(1);
+      if (e.key === 'ArrowLeft' && !modal.classList.contains('hidden')) stepModal(-1);
+    });
+
+    // ---------- Page 4: Pio Language Concepts ----------
+    function selectConcept(idx) {
+      const item = CONCEPTS[idx];
+      document.getElementById('activeGlyphBox').textContent = item.glyph;
+      document.getElementById('conceptDesc').textContent = item.desc;
+      document.querySelectorAll('.concept-chip').forEach((btn, i) => {
+        btn.className = `concept-chip px-4 py-2 rounded-full text-xs font-semibold border transition ${
+          i === idx
+            ? 'bg-[#D4AF37] text-[#080B0A] border-[#D4AF37]'
+            : 'bg-white/[0.04] text-[#F5E6B8]/80 border-white/15 hover:border-[#D4AF37]/50'
+        }`;
+      });
+    }
+
+    function celebrateCollaboration() {
+      document.getElementById('collabToast').classList.remove('hidden');
+      document.getElementById('createTogetherBtn').textContent = "✦ LET'S BUILD THE FUTURE TOGETHER!";
+      launchFireworksBurst(6);
+      playChime(783.99, 0.35);
+    }
+
+    // ---------- Ambient Floating Golden Particles & Fireworks Engine ----------
+    const canvas = document.getElementById('ambientCanvas');
+    const ctx = canvas.getContext('2d');
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let ambient = [];
+    let sparks = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    ambient = Array.from({ length: prefersReduced ? 12 : 40 }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: 0.8 + Math.random() * 1.9,
+      vx: (Math.random() - 0.5) * 0.16,
+      vy: -(0.1 + Math.random() * 0.24),
+      alpha: 0.14 + Math.random() * 0.42
+    }));
+
+    function spawnFirework(cx, cy) {
+      const palette = ['#D4AF37', '#F5E6B8', '#16A36A', '#F8F5EC', '#FACC15', '#34D399'];
+      for (let i = 0; i < 36; i++) {
+        const angle = (Math.PI * 2 * i) / 36 + (Math.random() - 0.5) * 0.22;
+        const speed = 1.8 + Math.random() * 4.5;
+        sparks.push({
+          x: cx,
+          y: cy,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          size: 1.8 + Math.random() * 2.5,
+          alpha: 1,
+          decay: 0.015 + Math.random() * 0.014,
+          color: palette[Math.floor(Math.random() * palette.length)]
+        });
+      }
+    }
+
+    function launchFireworksBurst(count = 4) {
+      for (let i = 0; i < count; i++) {
+        setTimeout(() => {
+          spawnFirework(
+            window.innerWidth * (0.18 + Math.random() * 0.64),
+            window.innerHeight * (0.18 + Math.random() * 0.45)
+          );
+        }, i * 180);
+      }
+    }
+
+    function launchFireworkAtEvent(e) {
+      spawnFirework(e.clientX, e.clientY);
+      playChime(659.25, 0.2);
+    }
+
+    function animate() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      for (const p of ambient) {
+        if (!prefersReduced) {
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.y < -10) p.y = canvas.height + 10;
+          if (p.x < -10) p.x = canvas.width + 10;
+          if (p.x > canvas.width + 10) p.x = -10;
+        }
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(212, 175, 55, ${p.alpha})`;
+        ctx.fill();
+      }
+
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const s = sparks[i];
+        s.x += s.vx;
+        s.y += s.vy;
+        s.vy += 0.052;
+        s.vx *= 0.985;
+        s.vy *= 0.985;
+        s.alpha -= s.decay;
+        if (s.alpha <= 0) {
+          sparks.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = s.alpha;
+        ctx.fillStyle = s.color;
+        ctx.shadowBlur = 10;
+        ctx.shadowColor = s.color;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    // ---------- Initialize ----------
+    document.getElementById('searchInput').addEventListener('input', renderCards);
+    renderFilters();
+    renderCards();
+    initFeatured();
+    selectConcept(0);
+    goToPage(1);
+    runCounter();
+    animate();
+  </script>
+</body>
+</html>
